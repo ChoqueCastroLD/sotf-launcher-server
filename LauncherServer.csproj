@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net6</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>disable</Nullable>
+        <AssemblyName>LauncherServer</AssemblyName>
+        <RootNamespace>LauncherServer</RootNamespace>
+        <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+        <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Sons Of The Forest</GameDir>
+        <DisableCopyToGame>True</DisableCopyToGame>
+        <SolutionDir Condition="'$(SolutionDir)' == ''">$(MSBuildProjectDirectory)\</SolutionDir>
+    </PropertyGroup>
+
+    <ItemDefinitionGroup>
+      <Reference><Private>false</Private></Reference>
+    </ItemDefinitionGroup>
+
+    <ItemGroup>
+      <Reference Include="Il2CppInterop.Common"><HintPath>$(GameDir)\_RedLoader\net6\Il2CppInterop.Common.dll</HintPath></Reference>
+      <Reference Include="Il2CppInterop.Runtime"><HintPath>$(GameDir)\_RedLoader\net6\Il2CppInterop.Runtime.dll</HintPath></Reference>
+      <Reference Include="Il2Cppmscorlib"><HintPath>$(GameDir)\_RedLoader\Game\Il2Cppmscorlib.dll</HintPath></Reference>
+      <Reference Include="RedLoader"><HintPath>$(GameDir)\_RedLoader\net6\RedLoader.dll</HintPath></Reference>
+      <Reference Include="SonsSdk"><HintPath>$(GameDir)\_RedLoader\net6\SonsSdk.dll</HintPath></Reference>
+      <Reference Include="0Harmony"><HintPath>$(GameDir)\_RedLoader\net6\0Harmony.dll</HintPath></Reference>
+      <Reference Include="Sons"><HintPath>$(GameDir)\_RedLoader\Game\Sons.dll</HintPath></Reference>
+      <Reference Include="Sons.Multiplayer"><HintPath>$(GameDir)\_RedLoader\Game\Sons.Multiplayer.dll</HintPath></Reference>
+      <Reference Include="Steamworks"><HintPath>$(GameDir)\_RedLoader\Game\com.rlabrecque.steamworks.net.dll</HintPath></Reference>
+      <Reference Include="Bolt"><HintPath>$(GameDir)\_RedLoader\Game\bolt.dll</HintPath></Reference>
+      <Reference Include="Endnight"><HintPath>$(GameDir)\_RedLoader\Game\Endnight.dll</HintPath></Reference>
+      <Reference Include="UnityEngine"><HintPath>$(GameDir)\_RedLoader\Game\UnityEngine.dll</HintPath></Reference>
+      <Reference Include="UnityEngine.CoreModule"><HintPath>$(GameDir)\_RedLoader\Game\UnityEngine.CoreModule.dll</HintPath></Reference>
+    </ItemGroup>
+
+    <ItemGroup>
+      <None Update="manifest.json"><CopyToOutputDirectory>Always</CopyToOutputDirectory></None>
+      <None Remove="ReleaseBuild\**" />
+      <Compile Remove="ReleaseBuild\**" />
+    </ItemGroup>
+
+</Project>
+
