@@ -20,7 +20,7 @@ namespace LauncherServer;
 internal static class Listing
 {
     const string Api = "https://sotf-mods.com/api/v2";
-    const string Version = "1.0.0";
+    const string Version = "1.0.1";
     const string Agent = "LauncherServer/" + Version;
     const string ProbeKey = "sotfm_probe";
 
@@ -190,6 +190,9 @@ internal static class Listing
 
     static string Strip(string s) => System.Text.RegularExpressions.Regex.Replace(s ?? "", "<[^<>]*>", "").Trim();
 
+    static bool dsLanOnly;
+    static long idWaitSince;
+
     // the dedicated server's own settings (name, mode): dedicatedserver.cfg in its user data folder
     static (string, string) ReadDsConfig()
     {
@@ -203,6 +206,7 @@ internal static class Listing
             if (!File.Exists(file)) return ("", "");
             using var doc = JsonDocument.Parse(File.ReadAllText(file), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
             string S(string n) => doc.RootElement.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
+            dsLanOnly = doc.RootElement.TryGetProperty("LanOnly", out var lan) && lan.ValueKind == JsonValueKind.True;
             return (S("ServerName"), S("GameMode"));
         }
         catch (Exception e)
@@ -326,9 +330,22 @@ internal static class Listing
             status = "not hosting";
             return;
         }
+        // a LAN-only server gets a Steam id too, but nobody outside its network can join it: never listed
+        if (h.Kind == "dedicated" && dsLanOnly)
+        {
+            if (live) Stop(false);
+            status = "not listed: LanOnly is true in dedicatedserver.cfg";
+            Once("\"LanOnly\": true in dedicatedserver.cfg, so the server is not listed on sotf-mods.com (players outside your network could not join it). Set it to false and restart the server to list it.");
+            nextAt = Environment.TickCount64 + 60000;
+            return;
+        }
         if (h.Kind == "dedicated" && (h.SteamId == "0" || h.QueryPort == 0))
         {
-            status = "waiting for Steam to give the server its id (a LAN-only server is never listed)";
+            status = "waiting for Steam to give the server its id";
+            if (idWaitSince == 0) idWaitSince = Environment.TickCount64;
+            // say why once, in words the owner can act on
+            if (Environment.TickCount64 - idWaitSince > 120000)
+                Once("no Steam id after 2 minutes: the server is not logged on to Steam (check its ports and internet); it is listed as soon as it is.");
             nextAt = Environment.TickCount64 + 15000;
             return;
         }
