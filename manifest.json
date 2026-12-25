@@ -2,7 +2,7 @@
   "id": "LauncherServer",
   "name": "SotF Mods Launcher Server",
   "author": "sotf-mods.com",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Lists your dedicated server or hosted game on sotf-mods.com, so it shows as FEATURED in the SotF Mods Launcher with a picture, a styled title, a MOTD with effects, a description, languages and its modpack: players install the exact mods and join in one click.",
   "loaderVersion": "0.8.6",
   "type": "Mod",
